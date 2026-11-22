@@ -843,6 +843,30 @@
             transform: scale(1.2) rotate(8deg);
         }
 
+        .map-preview {
+            display: block;
+            width: 100%;
+            max-width: 420px;
+            height: 220px;
+            margin-top: 12px;
+            border: 0;
+            border-radius: 10px;
+            box-shadow: var(--shadow);
+        }
+
+        .contact-item.location-item {
+            display: block;
+        }
+
+        .contact-item.location-item > i {
+            vertical-align: top;
+        }
+
+        .contact-item.location-item > div {
+            display: inline-block;
+            width: calc(100% - 40px);
+        }
+
 
         /* =========================
            FOOTER
@@ -1237,8 +1261,8 @@
                 </li>
 
                 <li>
-                    <a href="#products" class="btn btn-primary">
-                        View Our Products
+                    <a href="#contact" class="btn btn-primary">
+                        Get a free site visit &amp; estimate
                     </a>
                 </li>
 
@@ -1906,7 +1930,7 @@
 
                         </button>
 
-                        <p>WhatsApp will open with your enquiry. Tap Send there to finish.</p>
+                       
                     </form>
 
                 </div>
@@ -1954,7 +1978,7 @@
                     </div>
 
 
-                    <div class="contact-item">
+                    <div class="contact-item location-item">
 
                         <i class="fas fa-map-marker-alt"></i>
 
@@ -1965,8 +1989,19 @@
                             </h3>
 
                             <p>
-                                123 Solar Street, Green City, CA 12345
+                                <a href="https://maps.app.goo.gl/wQ1UEoxcXdnekVJY7" target="_blank" rel="noopener">
+                                    View CATCO Energy Solutions on Google Maps
+                                </a>
                             </p>
+
+                            <iframe
+                                class="map-preview"
+                                src="https://www.google.com/maps?q=10.1887224,76.3896376&z=17&output=embed"
+                                title="CATCO Energy Solutions location map"
+                                loading="lazy"
+                                referrerpolicy="no-referrer-when-downgrade"
+                                allowfullscreen>
+                            </iframe>
 
                         </div>
 
@@ -2466,3 +2501,4 @@
 </body>
 
 </html>
+```
