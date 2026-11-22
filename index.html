@@ -1267,53 +1267,13 @@
         <div class="container hero-content">
 
             <h1>
-                Sustainable Energy.
-                <br>
-                Smarter Tomorrow.
+                Let the sun pay your electricity bills with Kerala's leading solar company.
             </h1>
-
-            <p>
-                Power your home or business with reliable solar energy and advanced inverter solutions from CATCO Energy Solutions.
-            </p>
-
-            <div class="hero-highlights">
-
-                <div class="hero-highlight">
-
-                    <i class="fas fa-bolt"></i>
-
-                    <span>
-                        High Efficiency
-                    </span>
-
-                </div>
-
-                <div class="hero-highlight">
-
-                    <i class="fas fa-check-circle"></i>
-
-                    <span>
-                        Reliable Products
-                    </span>
-
-                </div>
-
-                <div class="hero-highlight">
-
-                    <i class="fas fa-tools"></i>
-
-                    <span>
-                        Expert Installation
-                    </span>
-
-                </div>
-
-            </div>
 
             <div>
 
-                <a href="#products" class="btn btn-primary">
-                    Explore Solutions
+                <a href="#contact" class="btn btn-primary">
+                    Get a Quote
                 </a>
 
                 <a href="#contact" class="btn btn-secondary">
@@ -1492,6 +1452,48 @@
 
                 </div>
 
+                <div class="product-card">
+                    <i class="fas fa-solar-panel" aria-hidden="true"></i>
+                    <h3>Hybrid Solar Systems</h3>
+                    <p>Combine solar panels, battery storage, and a grid connection in one system.</p>
+                    <a href="#contact" class="btn btn-secondary">Learn More</a>
+                </div>
+
+                <div class="product-card">
+                    <i class="fas fa-battery-full" aria-hidden="true"></i>
+                    <h3>Lithium Batteries</h3>
+                    <p>Store energy for use when solar production drops or the grid goes down.</p>
+                    <a href="#contact" class="btn btn-secondary">Learn More</a>
+                </div>
+
+                <div class="product-card">
+                    <i class="fas fa-charging-station" aria-hidden="true"></i>
+                    <h3>Lithium Batteries with Built-In Inverters</h3>
+                    <p>Battery storage and an inverter share one unit to supply AC backup power.</p>
+                    <a href="#contact" class="btn btn-secondary">Learn More</a>
+                </div>
+
+                <div class="product-card">
+                    <i class="fas fa-plug" aria-hidden="true"></i>
+                    <h3>Backup Inverters</h3>
+                    <p>Convert battery power to AC to keep essential equipment running during outages.</p>
+                    <a href="#contact" class="btn btn-secondary">Learn More</a>
+                </div>
+
+                <div class="product-card">
+                    <i class="fas fa-car-battery" aria-hidden="true"></i>
+                    <h3>Lead-Acid Batteries</h3>
+                    <p>Rechargeable batteries for inverter and backup power systems.</p>
+                    <a href="#contact" class="btn btn-secondary">Learn More</a>
+                </div>
+
+                <div class="product-card">
+                    <i class="fas fa-car" aria-hidden="true"></i>
+                    <h3>Automotive Batteries</h3>
+                    <p>Supply the starting power your vehicle needs.</p>
+                    <a href="#contact" class="btn btn-secondary">Learn More</a>
+                </div>
+
 
             </div>
 
@@ -1592,6 +1594,34 @@
                         Learn More
                     </a>
 
+                </div>
+
+                <div class="service-card">
+                    <i class="fas fa-solar-panel" aria-hidden="true"></i>
+                    <h3>On-Grid Solar Solutions</h3>
+                    <p>Connect solar generation to the grid to reduce the electricity you buy during daylight hours.</p>
+                    <a href="#contact" class="btn btn-secondary">Learn More</a>
+                </div>
+
+                <div class="service-card">
+                    <i class="fas fa-battery-full" aria-hidden="true"></i>
+                    <h3>Off-Grid Solar Solutions</h3>
+                    <p>Plan a solar and battery system for a property without a grid connection.</p>
+                    <a href="#contact" class="btn btn-secondary">Learn More</a>
+                </div>
+
+                <div class="service-card">
+                    <i class="fas fa-bolt" aria-hidden="true"></i>
+                    <h3>Hybrid Solar Solutions</h3>
+                    <p>Pair grid-connected solar with battery storage to keep essential loads powered during outages.</p>
+                    <a href="#contact" class="btn btn-secondary">Learn More</a>
+                </div>
+
+                <div class="service-card">
+                    <i class="fas fa-plug" aria-hidden="true"></i>
+                    <h3>Backup Power for Homes, Offices, and Commercial Sites</h3>
+                    <p>Size inverter and battery backup around the equipment you need to run and the duration of an outage.</p>
+                    <a href="#contact" class="btn btn-secondary">Learn More</a>
                 </div>
 
 
@@ -1810,16 +1840,7 @@
 
                 <div class="contact-form">
 
-                    <form name="contact-enquiry"
-                        method="POST"
-                        data-netlify="true"
-                        netlify-honeypot="bot-field"
-                        action="/thank-you.html">
-
-                        <input type="hidden" name="form-name" value="contact-enquiry">
-                        <div hidden>
-                            <label>Do not fill this out: <input name="bot-field"></label>
-                        </div>
+                    <form name="contact-enquiry" action="https://wa.me/919747556002">
 
                         <div class="form-group">
 
@@ -1871,6 +1892,7 @@
 
                             <textarea id="message"
                                 name="message"
+                                required
                                 placeholder="Your Message"
                                 rows="5"></textarea>
 
@@ -1884,6 +1906,7 @@
 
                         </button>
 
+                        <p>WhatsApp will open with your enquiry. Tap Send there to finish.</p>
                     </form>
 
                 </div>
@@ -2418,6 +2441,26 @@
         );
 
 
+        document.forms['contact-enquiry'].addEventListener('submit', function (event) {
+            event.preventDefault();
+            const fields = new FormData(this);
+            const message = fields.get('message').trim();
+            if (!message) {
+                this.elements.message.value = '';
+                this.elements.message.reportValidity();
+                return;
+            }
+
+            const lines = ['Hello, I have an enquiry.'];
+            for (const [field, label] of [['name', 'Name'], ['email', 'Email'], ['phone', 'Phone']]) {
+                const value = fields.get(field).trim();
+                if (value) lines.push(label + ': ' + value);
+            }
+            lines.push('', message);
+            const chat = new URL(this.action);
+            chat.searchParams.set('text', lines.join('\n'));
+            window.location.assign(chat.href);
+        });
     </script>
 
 </body>
