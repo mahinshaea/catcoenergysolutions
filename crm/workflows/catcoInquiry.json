@@ -1,0 +1,78 @@
+{
+  "id": "catcoInquiry",
+  "name": "CATCO · Website enquiry",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Verified website enquiry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "catco-verified-enquiry",
+        "authentication": "headerAuth",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "catcoWebsiteAuth",
+          "name": "CATCO website"
+        }
+      },
+      "webhookId": "2b59318c-2b58-46e5-a6b4-3856f363de47",
+      "id": "catcoInquiry-0",
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "name": "Record enquiry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://crm:8126/api/intake/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.body }}",
+        "options": {
+          "timeout": 12000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "catcoIntakeAuth",
+          "name": "CATCO intake"
+        }
+      },
+      "id": "catcoInquiry-1",
+      "position": [
+        240,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Verified website enquiry": {
+      "main": [
+        [
+          {
+            "node": "Record enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}

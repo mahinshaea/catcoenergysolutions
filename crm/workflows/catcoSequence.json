@@ -1,0 +1,74 @@
+{
+  "id": "catcoSequence",
+  "name": "CATCO · Lead follow-up sequence",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "hours",
+              "hoursInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "catcoSequence-0",
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "name": "Run sequence",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://crm:8126/api/schedule/sequence/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 12000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "catcoInternalAuth",
+          "name": "CATCO automation"
+        }
+      },
+      "id": "catcoSequence-1",
+      "position": [
+        240,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Run sequence",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}

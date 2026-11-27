@@ -1,0 +1,179 @@
+{
+  "name": "Catco Energy website enquiries",
+  "nodes": [
+    {
+      "id": "bc122af5-29b1-497b-a003-000000000000",
+      "name": "Website enquiry",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "catco-enquiries",
+        "responseMode": "responseNode",
+        "options": {
+          "allowedOrigins": "https://catcoenergy.in,https://www.catcoenergy.in"
+        }
+      },
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "644ccfaf-a54d-48d3-a40e-e95927e763f2"
+    },
+    {
+      "id": "bc122af5-29b1-497b-a003-000000000001",
+      "name": "Prepare lead",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "parameters": {
+        "jsCode": "const body = $input.first().json.body || {};\nconst lead = {};\nfor (const [field, limit] of Object.entries({ name: 160, email: 254, phone: 60, message: 8000 })) {\n  const value = body[field] ?? '';\n  if (typeof value !== 'string' || value.length > limit) throw new Error('Invalid ' + field);\n  lead[field] = value.trim();\n}\nif (!lead.message) throw new Error('Message is required');\nlead.stage = 'New';\nlead.followUpAt = new Date(Date.now() + 86400000).toISOString();\nreturn [{ json: lead }];"
+      },
+      "position": [
+        240,
+        0
+      ]
+    },
+    {
+      "id": "bc122af5-29b1-497b-a003-000000000002",
+      "name": "Save enquiry",
+      "type": "n8n-nodes-base.dataTable",
+      "typeVersion": 1,
+      "parameters": {
+        "operation": "insert",
+        "dataTableId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "SELECT_TABLE_AFTER_IMPORT"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}",
+            "phone": "={{ $json.phone }}",
+            "message": "={{ $json.message }}",
+            "stage": "={{ $json.stage }}",
+            "followUpAt": "={{ $json.followUpAt }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "name",
+              "displayName": "name",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "message",
+              "displayName": "message",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "stage",
+              "displayName": "stage",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "followUpAt",
+              "displayName": "followUpAt",
+              "type": "string",
+              "display": true,
+              "required": false,
+              "defaultMatch": false,
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "position": [
+        480,
+        0
+      ]
+    },
+    {
+      "id": "bc122af5-29b1-497b-a003-000000000003",
+      "name": "Confirm receipt",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1.4,
+      "parameters": {
+        "respondWith": "json",
+        "responseBody": "{\"received\":true}",
+        "options": {}
+      },
+      "position": [
+        720,
+        0
+      ]
+    }
+  ],
+  "connections": {
+    "Website enquiry": {
+      "main": [
+        [
+          {
+            "node": "Prepare lead",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare lead": {
+      "main": [
+        [
+          {
+            "node": "Save enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save enquiry": {
+      "main": [
+        [
+          {
+            "node": "Confirm receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "saveDataSuccessExecution": "none"
+  }
+}

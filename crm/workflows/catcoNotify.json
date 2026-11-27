@@ -1,0 +1,177 @@
+{
+  "id": "catcoNotify",
+  "name": "CATCO · Employee email delivery",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "id": "catcoNotify-0",
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "name": "Claim deliveries",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://crm:8126/api/deliveries/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{}",
+        "options": {
+          "timeout": 12000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "catcoInternalAuth",
+          "name": "CATCO automation"
+        }
+      },
+      "id": "catcoNotify-1",
+      "position": [
+        240,
+        180
+      ]
+    },
+    {
+      "name": "Each employee email",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "items",
+        "options": {
+          "destinationFieldName": "delivery"
+        }
+      },
+      "id": "catcoNotify-2",
+      "position": [
+        480,
+        180
+      ]
+    },
+    {
+      "name": "Notify employee",
+      "type": "n8n-nodes-base.emailSend",
+      "typeVersion": 2.1,
+      "parameters": {
+        "fromEmail": "CATCO CRM <crm@catcoenergy.in>",
+        "toEmail": "={{ $json.delivery.to }}",
+        "subject": "={{ $json.delivery.subject }}",
+        "emailFormat": "text",
+        "text": "={{ $json.delivery.body }}",
+        "options": {
+          "appendAttribution": false
+        }
+      },
+      "credentials": {
+        "smtp": {
+          "id": "catcoSmtp",
+          "name": "CATCO staff SMTP"
+        }
+      },
+      "id": "catcoNotify-3",
+      "position": [
+        720,
+        180
+      ]
+    },
+    {
+      "name": "Confirm delivery",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://crm:8126/api/deliveries/ack/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ { id: $('Each employee email').item.json.delivery.id, lease: $('Each employee email').item.json.delivery.lease } }}",
+        "options": {
+          "timeout": 12000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "catcoInternalAuth",
+          "name": "CATCO automation"
+        }
+      },
+      "id": "catcoNotify-4",
+      "position": [
+        960,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Claim deliveries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Claim deliveries": {
+      "main": [
+        [
+          {
+            "node": "Each employee email",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Each employee email": {
+      "main": [
+        [
+          {
+            "node": "Notify employee",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Notify employee": {
+      "main": [
+        [
+          {
+            "node": "Confirm delivery",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}

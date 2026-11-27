@@ -1,0 +1,28 @@
+import assert from "node:assert/strict";
+import { DatabaseSync } from "node:sqlite";
+import { readFileSync } from "node:fs";
+import { onRequest } from "./enquiries.js";
+const sql=new DatabaseSync(":memory:");
+sql.exec(readFileSync(new URL("0001_enquiries.sql",import.meta.url),"utf8"));
+const db={prepare(query){return {bind(...args){return {run:()=>({meta:sql.prepare(query).run(...args)}),first:()=>sql.prepare(query).get(...args)}},all:()=>({results:sql.prepare(query).all()})}},batch:commands=>commands.map(x=>x.run())};
+const url="https://example.invalid/api/enquiries";
+const token="example-test-token-privately-configured";
+const headers={Origin:new URL(url).origin,"Content-Type":"application/x-www-form-urlencoded"};
+const auth={Authorization:"Bearer "+token};
+const env={CATCO_INBOX:db,CATCO_PULL_TOKEN:token};
+const call=(method,headers,body,route=url)=>onRequest({env,request:new Request(route,{method,headers,body})});
+const id=crypto.randomUUID();
+const payload=new URLSearchParams({name:"Test",email:"qa@example.invalid",phone:"9876543210",interest:"Hybrid Solar",message:"Estimate",submission_id:id});
+assert.equal((await call("GET",{})).status,401);
+assert.equal((await call("POST",headers,new URLSearchParams())).status,400);
+for(let i=0;i<2;i++)assert.equal((await call("POST",headers,payload)).status,201);
+const pending=await (await call("GET",auth)).json();
+assert.equal(pending.items.length,1);
+assert.equal(pending.items[0].event_id,id);
+assert.equal((await call("PATCH",auth,undefined,url+"?id="+id)).status,200);
+assert.deepEqual(await (await call("GET",auth)).json(),{items:[]});
+assert.equal(sql.prepare("SELECT payload FROM enquiries").get().payload,null);
+for(let i=0;i<9;i++){payload.set("submission_id",crypto.randomUUID());assert.equal((await call("POST",headers,payload)).status,201);}
+payload.set("submission_id",crypto.randomUUID());
+assert.equal((await call("POST",headers,payload)).status,429);
+console.log("Cloudflare intake, authentication, replay, acknowledgement, erasure and throttling passed.");

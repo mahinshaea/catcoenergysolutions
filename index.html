@@ -1242,10 +1242,6 @@
                 </li>
 
                 <li>
-                    <a href="#about">About Us</a>
-                </li>
-
-                <li>
                     <a href="#products">Products</a>
                 </li>
 
@@ -1254,11 +1250,7 @@
                 </li>
 
                 <li>
-                    <a href="#solar-benefits">Why Solar?</a>
-                </li>
-
-                <li>
-                    <a href="#contact">Contact</a>
+                    <a href="#about">About Us</a>
                 </li>
 
                 <li>
@@ -1865,7 +1857,7 @@
 
                 <div class="contact-form">
 
-                    <form name="contact-enquiry" action="https://wa.me/919747556002">
+                    <form name="contact-enquiry" action="https://wa.me/919747556002" data-crm-webhook="">
 
                         <div class="form-group">
 
@@ -2477,7 +2469,7 @@
         );
 
 
-        document.forms['contact-enquiry'].addEventListener('submit', function (event) {
+        document.forms['contact-enquiry'].addEventListener('submit', async function (event) {
             event.preventDefault();
             const fields = new FormData(this);
             const message = fields.get('message').trim();
@@ -2495,6 +2487,27 @@
             lines.push('', message);
             const chat = new URL(this.action);
             chat.searchParams.set('text', lines.join('\n'));
+            if (this.dataset.crmWebhook) {
+                const button = this.querySelector('[type="submit"]');
+                if (button.disabled) return;
+                button.disabled = true;
+                button.textContent = 'Sending enquiry…';
+                try {
+                    const response = await fetch(this.dataset.crmWebhook, {
+                        method: 'POST',
+                        body: new URLSearchParams(fields),
+                        signal: AbortSignal.timeout(8000)
+                    });
+                    if (!response.ok || (await response.json()).received !== true) {
+                        throw new Error('Receipt unavailable');
+                    }
+                } catch {
+                    // WhatsApp remains available when CRM receipt cannot be confirmed.
+                } finally {
+                    button.disabled = false;
+                    button.textContent = 'Send Enquiry';
+                }
+            }
             window.location.assign(chat.href);
         });
     </script>

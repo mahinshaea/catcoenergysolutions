@@ -1,0 +1,74 @@
+name: catco-energy-workspace
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: catco
+      POSTGRES_USER: catco
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set database password}
+      N8N_DB_PASSWORD: ${N8N_DB_PASSWORD:?Set automation database password}
+      APP_DATABASE_PASSWORD: ${APP_DATABASE_PASSWORD:?Set application database password}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./config/init-role.sql:/docker-entrypoint-initdb.d/20-crm-role.sql:ro
+      - ./config/init-automation.sql:/docker-entrypoint-initdb.d/21-automation-role.sql:ro
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U catco]
+      interval: 5s
+      timeout: 3s
+      retries: 15
+  crm:
+    build: .
+    restart: unless-stopped
+    environment:
+      SECRET_KEY: ${SECRET_KEY:?Set session signing secret}
+      AUTOMATION_TOKEN: ${AUTOMATION_TOKEN:?Set automation token}
+      INTAKE_TOKEN: ${INTAKE_TOKEN:?Set intake token}
+      ALLOWED_HOSTS: ${ALLOWED_HOSTS:-localhost,127.0.0.1,crm}
+      CRM_URL: ${CRM_URL:-http://127.0.0.1:8126}
+      PRODUCTION: ${PRODUCTION:-0}
+      TRUST_TLS_PROXY: ${TRUST_TLS_PROXY:-0}
+      POSTGRES_DB: catco
+      POSTGRES_USER: catco_app
+      POSTGRES_PASSWORD: ${APP_DATABASE_PASSWORD:?Set application database password}
+      POSTGRES_HOST: db
+      POSTGRES_PORT: 5432
+    volumes:
+      - ./config:/app/config:ro
+      - ./sales:/app/sales:ro
+      - ./templates:/app/templates:ro
+      - ./static:/app/static:ro
+    ports: ["127.0.0.1:${CRM_PORT:-8126}:8126"]
+    depends_on:
+      db: {condition: service_healthy}
+  n8n:
+    image: docker.n8n.io/n8nio/n8n:2.28.6
+    restart: unless-stopped
+    environment:
+      N8N_ENCRYPTION_KEY: ${N8N_ENCRYPTION_KEY:?Set n8n encryption key}
+      DB_TYPE: postgresdb
+      DB_POSTGRESDB_HOST: db
+      DB_POSTGRESDB_DATABASE: catco_automation
+      DB_POSTGRESDB_USER: catco_automation
+      DB_POSTGRESDB_PASSWORD: ${N8N_DB_PASSWORD:?Set automation database password}
+      GENERIC_TIMEZONE: Asia/Kolkata
+      TZ: Asia/Kolkata
+      N8N_DIAGNOSTICS_ENABLED: "false"
+      N8N_RUNNERS_MODE: external
+      N8N_RUNNERS_AUTH_TOKEN: ${N8N_RUNNERS_AUTH_TOKEN:?Set runner broker secret}
+      N8N_VERSION_NOTIFICATIONS_ENABLED: "false"
+      N8N_TEMPLATES_ENABLED: "false"
+      N8N_PERSONALIZATION_ENABLED: "false"
+      N8N_SECURE_COOKIE: ${N8N_SECURE_COOKIE:-true}
+      WEBHOOK_URL: ${N8N_PUBLIC_URL:-http://localhost:5686/}
+      EXECUTIONS_DATA_SAVE_ON_SUCCESS: none
+      EXECUTIONS_DATA_PRUNE: "true"
+      EXECUTIONS_DATA_MAX_AGE: 72
+    depends_on:
+      db: {condition: service_healthy}
+    volumes: [automation:/home/node/.n8n]
+    ports: ["127.0.0.1:${N8N_PORT:-5686}:5678"]
+volumes:
+  pgdata:
+  automation:

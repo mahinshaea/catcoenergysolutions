@@ -1,0 +1,184 @@
+{
+  "id": "catcoCloudPull",
+  "name": "CATCO · Pull Cloudflare enquiries",
+  "active": false,
+  "nodes": [
+    {
+      "name": "Schedule",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 5
+            }
+          ]
+        }
+      },
+      "id": "cloudpull-0",
+      "position": [
+        0,
+        180
+      ]
+    },
+    {
+      "name": "Read pending website enquiries",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "GET",
+        "url": "https://catcoenergy.in/api/enquiries",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 12000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "catcoCloudPull",
+          "name": "CATCO Cloudflare pull"
+        }
+      },
+      "id": "cloudpull-1",
+      "position": [
+        240,
+        180
+      ]
+    },
+    {
+      "name": "One website enquiry",
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "parameters": {
+        "fieldToSplitOut": "items",
+        "options": {
+          "destinationFieldName": "enquiry"
+        }
+      },
+      "id": "cloudpull-2",
+      "position": [
+        480,
+        180
+      ]
+    },
+    {
+      "name": "Record enquiry",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "POST",
+        "url": "http://crm:8126/api/intake/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ $json.enquiry }}",
+        "options": {
+          "timeout": 12000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "catcoIntakeAuth",
+          "name": "CATCO intake"
+        }
+      },
+      "id": "cloudpull-3",
+      "position": [
+        720,
+        180
+      ],
+      "onError": "continueErrorOutput"
+    },
+    {
+      "name": "Acknowledge receipt",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "parameters": {
+        "method": "PATCH",
+        "url": "=https://catcoenergy.in/api/enquiries?id={{ encodeURIComponent($('One website enquiry').item.json.enquiry.event_id) }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
+          "timeout": 12000
+        }
+      },
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "catcoCloudPull",
+          "name": "CATCO Cloudflare pull"
+        }
+      },
+      "id": "cloudpull-4",
+      "position": [
+        960,
+        180
+      ]
+    }
+  ],
+  "connections": {
+    "Schedule": {
+      "main": [
+        [
+          {
+            "node": "Read pending website enquiries",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read pending website enquiries": {
+      "main": [
+        [
+          {
+            "node": "One website enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "One website enquiry": {
+      "main": [
+        [
+          {
+            "node": "Record enquiry",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Record enquiry": {
+      "main": [
+        [
+          {
+            "node": "Acknowledge receipt",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Asia/Kolkata",
+    "saveDataSuccessExecution": "none",
+    "saveDataErrorExecution": "none"
+  }
+}
